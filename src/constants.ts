@@ -84,6 +84,8 @@ export const DEFAULT_SETTINGS: ReferenceMapSettings = {
 	metadataCopyThreeBatch: true,
 	debugMode: false,
 	isLocalExclusive: false,
+	// Semantic Scholar API
+	semanticScholarApiKey: '',
 	// CSL Settings
 	cslStyle: 'American Psychological Association 7th edition (default)',
 	citationStylePath: '',

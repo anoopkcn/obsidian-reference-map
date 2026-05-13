@@ -34,7 +34,7 @@ export class ViewManager {
 
 		const debugMode = this.plugin.settings.debugMode
 		try {
-			const batchPapers = await getBatchItems(paperIds, debugMode)
+			const batchPapers = await getBatchItems(paperIds, debugMode, this.plugin.settings.semanticScholarApiKey)
 			this.batchCache.set(paperIds.join(','), batchPapers)
 			return batchPapers
 		} catch (e) {
@@ -53,7 +53,7 @@ export class ViewManager {
 
 		const debugMode = this.plugin.settings.debugMode
 		try {
-			const paper = await getIndexItem(paperId, debugMode)
+			const paper = await getIndexItem(paperId, debugMode, this.plugin.settings.semanticScholarApiKey)
 			this.indexCache.set(paperId, paper)
 			return paper
 		} catch (e) {
@@ -74,7 +74,7 @@ export class ViewManager {
 
 		const debugMode = this.plugin.settings.debugMode
 		try {
-			const indexCardsList = await getSearchItems(query, limit, debugMode)
+			const indexCardsList = await getSearchItems(query, limit, debugMode, this.plugin.settings.semanticScholarApiKey)
 			if (cache) {
 				this.searchCache.set(cacheKey, indexCardsList)
 			}
@@ -94,7 +94,7 @@ export class ViewManager {
 
 		const debugMode = this.plugin.settings.debugMode
 		try {
-			const references = await getReferenceItems(paperId, this.plugin.settings.citedLimit, debugMode)
+			const references = await getReferenceItems(paperId, this.plugin.settings.citedLimit, debugMode, this.plugin.settings.semanticScholarApiKey)
 			this.refCache.set(paperId, references)
 			return references
 		} catch (e) {
@@ -111,7 +111,7 @@ export class ViewManager {
 		}
 		const debugMode = this.plugin.settings.debugMode
 		try {
-			const citations = await getCitationItems(paperId, this.plugin.settings.citingLimit, debugMode)
+			const citations = await getCitationItems(paperId, this.plugin.settings.citingLimit, debugMode, this.plugin.settings.semanticScholarApiKey)
 			this.citeCache.set(paperId, citations)
 			return citations
 		} catch (e) {

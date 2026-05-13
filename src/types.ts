@@ -54,6 +54,8 @@ export type ReferenceMapSettings = {
 	cslLocale: string
 	defaultStyleURL: string
 	defaultLocale: string
+	// Semantic Scholar API
+	semanticScholarApiKey: string
 }
 export type MetaData = {
 	bibtex: string
