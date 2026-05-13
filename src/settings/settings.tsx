@@ -61,6 +61,22 @@ export class ReferenceMapSettingTab extends PluginSettingTab {
 		const { containerEl } = this
 		containerEl.empty()
 
+		containerEl.createEl('h2', { text: 'Semantic Scholar API' })
+
+		new Setting(containerEl)
+			.setName('API key')
+			.setDesc('Optional. Increases rate limits. Get a key at semanticscholar.org/product/api.')
+			.addText((text) => {
+				text.inputEl.type = 'password'
+				text
+					.setPlaceholder('Paste API key here')
+					.setValue(this.plugin.settings.semanticScholarApiKey)
+					.onChange(async (value) => {
+						this.plugin.settings.semanticScholarApiKey = value.trim()
+						await this.plugin.saveSettings()
+					})
+			})
+
 		containerEl.createEl('h2', { text: t('GENERAL_SETTINGS') })
 
 		new Setting(containerEl)
