@@ -8,6 +8,8 @@ import { DEFAULT_HEADERS, DEFAULT_ZOTERO_PORT } from "src/constants";
 import { CSLList, PartialCSLEntry } from "src/types";
 import { ensureDir } from "./functions";
 
+const BBT_LEGACY_LIBRARY_EXPORT_BROKEN_VERSION = '9.0.57';
+
 function getGlobal() {
     if (window?.activeWindow) return activeWindow;
     if (window) return window;
@@ -53,6 +55,66 @@ function applyGroupID(list: CSLList, groupId: number) {
     });
 }
 
+function isVersionAtLeast(version: string, minimum: string) {
+    const current = version.replace(/^v/, '').split('.').map((part) => Number.parseInt(part, 10));
+    const required = minimum.split('.').map((part) => Number.parseInt(part, 10));
+    const length = Math.max(current.length, required.length);
+
+    for (let index = 0; index < length; index++) {
+        const currentPart = current[index] ?? 0;
+        const requiredPart = required[index] ?? 0;
+        if (Number.isNaN(currentPart)) return false;
+        if (currentPart > requiredPart) return true;
+        if (currentPart < requiredPart) return false;
+    }
+
+    return true;
+}
+
+async function getBetterBibTeXVersion(
+    port: string = DEFAULT_ZOTERO_PORT
+): Promise<string | null> {
+    const body = JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'api.ready',
+        params: [],
+        id: 1,
+    });
+
+    return new Promise((resolve) => {
+        const postRequest = request(
+            {
+                host: '127.0.0.1',
+                port: port,
+                path: '/better-bibtex/json-rpc',
+                method: 'POST',
+                headers: {
+                    ...DEFAULT_HEADERS,
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            },
+            (result) => {
+                let output = '';
+
+                result.setEncoding('utf8');
+                result.on('data', (chunk) => (output += chunk));
+                result.on('error', () => resolve(null));
+                result.on('end', () => {
+                    try {
+                        resolve(JSON.parse(output).result?.betterbibtex ?? null);
+                    } catch {
+                        resolve(null);
+                    }
+                });
+            }
+        );
+
+        postRequest.on('error', () => resolve(null));
+        postRequest.write(body);
+        postRequest.end();
+    });
+}
+
 export async function getZBib(
     port: string = DEFAULT_ZOTERO_PORT,
     cacheDir: string,
@@ -75,10 +137,15 @@ export async function getZBib(
         }
     }
 
+    const bbtVersion = await getBetterBibTeXVersion(port);
+    const useStableExport = bbtVersion !== null &&
+        isVersionAtLeast(bbtVersion, BBT_LEGACY_LIBRARY_EXPORT_BROKEN_VERSION);
     const options = {
         hostname: '127.0.0.1',
         port: port,
-        path: `/better-bibtex/export/library?/${groupId}/library.json`,
+        path: useStableExport
+            ? `/better-bibtex/export?/library;id:${groupId}/library.json`
+            : `/better-bibtex/export/library?/${groupId}/library.json`,
         method: 'GET',
     };
 
