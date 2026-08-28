@@ -9,6 +9,7 @@ import { CSLList, PartialCSLEntry } from "src/types";
 import { ensureDir } from "./functions";
 
 const BBT_LEGACY_LIBRARY_EXPORT_BROKEN_VERSION = '9.0.57';
+let cachedBetterBibTeXVersion: string | null = null;
 
 function getGlobal() {
     if (window?.activeWindow) return activeWindow;
@@ -74,6 +75,10 @@ function isVersionAtLeast(version: string, minimum: string) {
 async function getBetterBibTeXVersion(
     port: string = DEFAULT_ZOTERO_PORT
 ): Promise<string | null> {
+    if (cachedBetterBibTeXVersion !== null) {
+        return cachedBetterBibTeXVersion;
+    }
+
     const body = JSON.stringify({
         jsonrpc: '2.0',
         method: 'api.ready',
@@ -101,7 +106,13 @@ async function getBetterBibTeXVersion(
                 result.on('error', () => resolve(null));
                 result.on('end', () => {
                     try {
-                        resolve(JSON.parse(output).result?.betterbibtex ?? null);
+                        const version = JSON.parse(output).result?.betterbibtex;
+                        if (typeof version === 'string' && version.length > 0) {
+                            cachedBetterBibTeXVersion = version;
+                            resolve(version);
+                        } else {
+                            resolve(null);
+                        }
                     } catch {
                         resolve(null);
                     }
